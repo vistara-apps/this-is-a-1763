@@ -1,5 +1,6 @@
 import React from 'react';
-import { ConnectButton } from '@rainbow-me/rainbowkit';
+import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
+import { useAuth } from '../context/AuthContext';
 import { 
   LayoutDashboard, 
   Settings, 
@@ -7,7 +8,8 @@ import {
   Twitter, 
   Zap,
   Menu,
-  X
+  X,
+  Shield
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -20,6 +22,7 @@ const navigation = [
 
 export function AppShell({ children, activeTab, onTabChange }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { isAdmin, connected, getUserDisplayName, getUserRole } = useAuth();
 
   return (
     <div className="min-h-screen bg-background">
@@ -103,7 +106,17 @@ export function AppShell({ children, activeTab, onTabChange }) {
             </div>
             
             <div className="flex items-center gap-4">
-              <ConnectButton />
+              {connected && (
+                <div className="hidden sm:flex items-center gap-2 px-3 py-2 bg-white/5 border border-white/20 rounded-lg">
+                  {isAdmin && (
+                    <Shield className="h-4 w-4 text-accent" title="Admin User" />
+                  )}
+                  <span className="text-sm text-text-secondary">
+                    {getUserRole()} • {getUserDisplayName()}
+                  </span>
+                </div>
+              )}
+              <WalletMultiButton className="!bg-gradient-to-r !from-accent !to-primary !border-none !rounded-lg !px-4 !py-2 !text-sm !font-medium hover:!opacity-90 transition-opacity" />
             </div>
           </div>
         </header>
