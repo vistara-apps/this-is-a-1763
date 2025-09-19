@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useReducer } from 'react';
+import React, { createContext, useContext, useReducer, useEffect } from 'react';
+import { campaignService } from '../services/campaignService.js';
 
 const AppContext = createContext();
 
@@ -151,9 +152,49 @@ function appReducer(state, action) {
 export function AppProvider({ children }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
 
+  // Start monitoring active campaigns
+  useEffect(() => {
+    const activeCampaigns = state.campaigns.filter(c => c.status === 'active');
+    const monitoringIds = [];
+
+    activeCampaigns.forEach(campaign => {
+      const monitoringId = campaignService.startCampaignMonitoring(
+        campaign,
+        (newTweet) => {
+          dispatch({ type: 'ADD_TWEET', payload: newTweet });
+        }
+      );
+      monitoringIds.push(monitoringId);
+    });
+
+    // Cleanup function
+    return () => {
+      monitoringIds.forEach(id => {
+        campaignService.stopCampaignMonitoring(id);
+      });
+    };
+  }, [state.campaigns]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      campaignService.cleanup();
+    };
+  }, []);
+
   const value = {
     ...state,
-    dispatch
+    dispatch,
+    // Add helper functions
+    getCampaignStats: (campaignId) => {
+      const campaign = state.campaigns.find(c => c.projectId === campaignId);
+      const campaignTweets = state.tweets.filter(t => t.projectId === campaignId);
+      return campaignService.getCampaignStats(campaign, campaignTweets);
+    },
+    getLeaderboard: (campaignId) => {
+      const campaignTweets = state.tweets.filter(t => t.projectId === campaignId);
+      return campaignService.calculateLeaderboard(campaignTweets);
+    }
   };
 
   return (

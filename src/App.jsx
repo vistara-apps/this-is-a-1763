@@ -5,6 +5,8 @@ import { CampaignSetup } from './components/CampaignSetup';
 import { Leaderboard } from './components/Leaderboard';
 import { TweetMonitor } from './components/TweetMonitor';
 import { AppProvider } from './context/AppContext';
+import { SolanaWalletProvider } from './context/WalletContext';
+import { AuthProvider } from './context/AuthContext';
 
 function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -25,11 +27,15 @@ function App() {
   };
 
   return (
-    <AppProvider>
-      <AppShell activeTab={activeTab} onTabChange={setActiveTab}>
-        {renderContent()}
-      </AppShell>
-    </AppProvider>
+    <SolanaWalletProvider>
+      <AuthProvider>
+        <AppProvider>
+          <AppShell activeTab={activeTab} onTabChange={setActiveTab}>
+            {renderContent()}
+          </AppShell>
+        </AppProvider>
+      </AuthProvider>
+    </SolanaWalletProvider>
   );
 }
 

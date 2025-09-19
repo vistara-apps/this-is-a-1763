@@ -2,13 +2,19 @@ import React, { useState } from 'react';
 import { CampaignSetupForm } from './CampaignSetupForm';
 import { Plus, Settings, Eye, Trash2, Play, Pause } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useAuth, withAdminAuth } from '../context/AuthContext';
 
-export function CampaignSetup() {
+function CampaignSetupComponent() {
   const { campaigns, dispatch } = useApp();
+  const { canPerformAction } = useAuth();
   const [showForm, setShowForm] = useState(false);
   const [editingCampaign, setEditingCampaign] = useState(null);
 
   const handleCreateCampaign = () => {
+    if (!canPerformAction('create_campaign')) {
+      alert('You need admin privileges to create campaigns');
+      return;
+    }
     setEditingCampaign(null);
     setShowForm(true);
   };
@@ -192,3 +198,6 @@ export function CampaignSetup() {
     </div>
   );
 }
+
+// Export with admin protection
+export const CampaignSetup = withAdminAuth(CampaignSetupComponent);
